@@ -1,0 +1,198 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | TaskFlow{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+    <div>
+        <h2 class="fw-bold">Dashboard Overview</h2>
+        <p class="text-muted">
+            Welcome back, {{ request.user.username }}!
+            Here's your productivity summary.
+        </p>
+    </div>
+
+    <a href="{% url 'task_create' %}" class="btn btn-primary px-4 py-2">
+        + Create New Task
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between">
+                <span class="text-muted">Total Tasks</span>
+                <span class="fs-4">📋</span>
+            </div>
+            <h2 class="fw-bold mt-3 mb-1">{{ total_tasks }}</h2>
+            <small class="text-muted">All your tasks</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between">
+                <span class="text-muted">Completed</span>
+                <span class="fs-4">✅</span>
+            </div>
+            <h2 class="fw-bold text-success mt-3 mb-1">{{ completed_tasks }}</h2>
+            <small class="text-muted">Successfully finished</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between">
+                <span class="text-muted">Pending</span>
+                <span class="fs-4">⏳</span>
+            </div>
+            <h2 class="fw-bold text-warning mt-3 mb-1">{{ pending_tasks }}</h2>
+            <small class="text-muted">Waiting to start</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between">
+                <span class="text-muted">In Progress</span>
+                <span class="fs-4">🚀</span>
+            </div>
+            <h2 class="fw-bold text-primary mt-3 mb-1">{{ in_progress_tasks }}</h2>
+            <small class="text-muted">Currently working</small>
+        </div>
+    </div>
+
+</div>
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <p class="text-muted mb-1">Completion Rate</p>
+            <h3 class="fw-bold text-success mb-0">{{ progress }}%</h3>
+        </div>
+        <span class="fs-1">🏆</span>
+    </div>
+</div>
+
+<!-- Task Completion Progress -->
+<div class="card p-4 mb-4">
+
+    <h5 class="fw-bold mb-3">Task Completion Progress</h5>
+
+    <div class="d-flex justify-content-between mb-2">
+        <span class="text-muted small">Overall progress</span>
+        <strong>{{ progress }}%</strong>
+    </div>
+
+    <div class="progress" style="height: 12px; border-radius: 20px;">
+        <div class="progress-bar bg-success"
+             role="progressbar"
+             aria-valuenow="{{ progress }}"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             data-progress="{{ progress }}">
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3 mb-0">
+        Keep going! Complete your pending tasks to improve your productivity.
+    </p>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[data-progress]").forEach(function (bar) {
+            bar.style.width = bar.dataset.progress + "%";
+        });
+    });
+</script>
+
+<!-- Quick Actions -->
+<div class="card p-4 mb-4">
+
+    <h5 class="fw-bold mb-3">Quick Actions</h5>
+
+    <div class="d-flex flex-wrap gap-3">
+
+        <a href="{% url 'task_list' %}" class="btn btn-outline-primary">
+            View All Tasks
+        </a>
+
+        <a href="{% url 'task_create' %}" class="btn btn-primary">
+            Create New Task
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Recent Tasks -->
+<div class="card p-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Tasks</h5>
+
+        <a href="{% url 'task_list' %}"
+           class="text-decoration-none small">
+            View All →
+        </a>
+    </div>
+
+    {% for task in recent_tasks %}
+
+        <div class="d-flex justify-content-between align-items-center border-bottom py-3 flex-wrap gap-2">
+
+            <div>
+                <h6 class="fw-semibold mb-1">{{ task.title }}</h6>
+
+                <small class="text-muted">
+                    Priority: {{ task.priority }}
+                    &nbsp;|&nbsp;
+                    Due:
+{% if task.due_date %}
+    {{ task.due_date }}
+    {% if task.due_date < today and task.status != 'Completed' %}
+        <span class="badge bg-danger">Overdue</span>
+    {% endif %}
+{% else %}
+    Not set
+{% endif %}
+                </small>
+            </div>
+
+            <div>
+                {% if task.status == 'Completed' %}
+                    <span class="badge bg-success">Completed</span>
+                {% elif task.status == 'In Progress' %}
+                    <span class="badge bg-primary">In Progress</span>
+                {% else %}
+                    <span class="badge bg-secondary">Pending</span>
+                {% endif %}
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="text-center py-4">
+            <div class="fs-1 mb-2">📋</div>
+            <h6 class="fw-bold">No Recent Tasks</h6>
+            <p class="text-muted small">
+                Create your first task to see it here.
+            </p>
+
+            <a href="{% url 'task_create' %}" class="btn btn-primary btn-sm">
+                Create Task
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
