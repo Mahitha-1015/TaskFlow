@@ -141,3 +141,14 @@ GitHub: https://github.com/Mahitha-1015
 ## License
 
 This project is developed for educational and portfolio purposes.
+
+## Screenshots
+
+### Dashboard
+![TaskFlow Dashboard](screenshots/dashboard.png)
+
+### My Tasks
+![Task Management](screenshots/tasks.png)
+
+### Login Page
+![TaskFlow Login](screenshots/login.png)
