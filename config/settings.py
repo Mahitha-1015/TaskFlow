@@ -20,10 +20,11 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.environ.get(
-    'ALLOWED_HOSTS',
-    'localhost,127.0.0.1'
-).split(',')
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'taskflow-6594.onrender.com',
+]
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.environ.get(
         'CSRF_TRUSTED_ORIGINS', ''
